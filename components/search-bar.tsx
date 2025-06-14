@@ -80,21 +80,21 @@ export function SearchBar() {
 
             {/* Additional Filters */}
             <div className="md:col-span-12 flex flex-wrap gap-2 mt-2">
-              <select className="px-3 py-1 text-sm rounded-full bg-transparent border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-1 focus:ring-primary">
+              <select className="px-3 py-1 text-sm rounded-full dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-1 focus:ring-primary">
                 <option value="">Grade Level</option>
                 <option value="elementary">Elementary</option>
                 <option value="middle">Middle School</option>
                 <option value="high">High School</option>
                 <option value="college">College</option>
               </select>
-              <select className="px-3 py-1 text-sm rounded-full bg-transparent border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-1 focus:ring-primary">
+              <select className="px-3 py-1 text-sm rounded-full dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-1 focus:ring-primary">
                 <option value="">Language</option>
                 <option value="english">English</option>
                 <option value="nepali">Nepali</option>
                 <option value="hindi">Hindi</option>
                 <option value="japanese">Japanese</option>
               </select>
-              <select className="px-3 py-1 text-sm rounded-full bg-transparent border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-1 focus:ring-primary">
+              <select className="px-3 py-1 text-sm rounded-full dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-1 focus:ring-primary">
                 <option value="">Availability</option>
                 <option value="weekdays">Weekdays</option>
                 <option value="weekends">Weekends</option>
