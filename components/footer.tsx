@@ -122,7 +122,7 @@ export function Footer() {
               </li>
             </ul>
           </div>
-          <p className=" transition-colors text-slate-400 text-sm">Developed by Deepak Poudel</p>
+          <p className=" mt-4 md:mt-0 transition-colors text-slate-400 text-sm">Developed by Deepak Poudel</p>
         </div>
       </div>
     </footer>
