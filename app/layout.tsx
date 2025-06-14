@@ -10,7 +10,7 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: "TutorMatch - Find the Perfect Tutor Online or In-Person",
+  title: "GuruCool - Find Your Perfect Guru",
   description:
     "Connect with qualified tutors for personalized learning. Choose from online or in-person sessions across all subjects.",
   generator: "v0.dev",
