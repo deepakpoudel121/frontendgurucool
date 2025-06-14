@@ -21,7 +21,7 @@ export function Footer() {
                 <Twitter size={20} />
                 <span className="sr-only">Twitter</span>
               </Link>
-              <Link href="#" className="hover:text-primary transition-colors">
+              <Link href="https://www.instagram.com/thegreatdeepak" className="hover:text-primary transition-colors">
                 <Instagram size={20} />
                 <span className="sr-only">Instagram</span>
               </Link>
@@ -122,6 +122,7 @@ export function Footer() {
               </li>
             </ul>
           </div>
+          <p className=" transition-colors text-slate-400 text-sm">Developed by Deepak Poudel</p>
         </div>
       </div>
     </footer>
