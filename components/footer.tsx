@@ -102,7 +102,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-slate-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-sm text-slate-400">&copy; {new Date().getFullYear()} TutorMatch. All rights reserved.</p>
+          <p className="text-sm text-slate-400">&copy; {new Date().getFullYear()} GuruCool. All rights reserved.</p>
           <div className="mt-4 md:mt-0">
             <ul className="flex space-x-6 text-sm">
               <li>
