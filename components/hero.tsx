@@ -22,7 +22,7 @@ export function Hero() {
       setIsTeachingLoading(false)
       // Add your navigation logic here
       // router.push('/dashboard') or similar
-    }, 300) // Increased to 2 seconds so you can see the animation
+    }, 2000) // Increased to 2 seconds so you can see the animation
   }
 
   return (

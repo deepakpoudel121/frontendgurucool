@@ -57,13 +57,13 @@ export function Navbar() {
   const handleSignInClick = () => {
     setIsSignInLoading(true)
     // Reset loading state after a delay in case the redirect fails
-    setTimeout(() => setIsSignInLoading(false), 300)
+    setTimeout(() => setIsSignInLoading(false), 2000)
   }
 
   const handleSignUpClick = () => {
     setIsSignUpLoading(true)
     // Reset loading state after a delay in case the redirect fails
-    setTimeout(() => setIsSignUpLoading(false), 300)
+    setTimeout(() => setIsSignUpLoading(false), 2000)
   }
 
   const handleDashboardClick = () => {
