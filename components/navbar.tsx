@@ -9,6 +9,13 @@ import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Logo } from "@/components/logo"
+import {
+  SignInButton,
+  SignUpButton,
+  SignedIn,
+  SignedOut,
+  UserButton,
+} from '@clerk/nextjs'
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -100,15 +107,28 @@ export function Navbar() {
           </nav>
 
           {/* Auth Buttons */}
+          <SignedOut>
+            
           <div className="hidden md:flex items-center space-x-3">
+          <SignInButton>
             <Button variant="outline" size="sm" className="border-slate-300 text-slate-700 dark:text-slate-300">
               Login
             </Button>
+            </SignInButton>
+            <SignUpButton>
             <Button size="sm" className="bg-primary hover:bg-primary-dark text-white">
               Sign Up
             </Button>
+            </SignUpButton>
             <ThemeToggle />
           </div>
+          </SignedOut>
+          <SignedIn>
+          <div className="hidden md:flex items-center space-x-3">
+            <UserButton/>
+            <ThemeToggle />
+          </div>
+          </SignedIn>
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center">
@@ -168,10 +188,19 @@ export function Navbar() {
               Support
             </a>
             <div className="pt-4 space-y-2">
-              <Button variant="outline" className="w-full justify-center border-slate-300 text-slate-700">
+              <SignedOut>
+              <SignInButton>
+              <Button variant="outline" className="w-full justify-center border-slate-300 text-slate-700 dark:text-slate-300">
                 Login
               </Button>
+              </SignInButton>
+              <SignUpButton>
               <Button className="w-full justify-center bg-primary hover:bg-primary-dark text-white">Sign Up</Button>
+              </SignUpButton>
+              </SignedOut>
+              <SignedIn>
+              <UserButton/>
+              </SignedIn>
             </div>
           </div>
         </motion.div>
