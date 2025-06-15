@@ -1,9 +1,30 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { SignedOut, SignedIn, SignInButton } from "@clerk/nextjs"
 import { motion } from "framer-motion"
+import { Loader2 } from "lucide-react"
+import { useState } from "react"
 
 export function Hero() {
+  const [isSignInLoading, setIsSignInLoading] = useState(false)
+  const [isTeachingLoading, setIsTeachingLoading] = useState(false)
+
+  const handleSignInClick = () => {
+    setIsSignInLoading(true)
+    // Don't set it back to false here - let Clerk handle the redirect
+  }
+
+  const handleStartTeaching = () => {
+    setIsTeachingLoading(true)
+    // Simulate navigation or API call
+    setTimeout(() => {
+      setIsTeachingLoading(false)
+      // Add your navigation logic here
+      // router.push('/dashboard') or similar
+    }, 300) // Increased to 2 seconds so you can see the animation
+  }
+
   return (
     <section className="pt-24 md:pt-32 pb-16 md:pb-24 bg-gradient-to-br from-white via-blue-50/30 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -25,13 +46,44 @@ export function Hero() {
               <Button size="lg" className="bg-primary hover:bg-primary-dark text-white shadow-lg">
                 Browse Tutors
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-primary text-primary hover:bg-primary hover:text-white"
-              >
-                Start Teaching
-              </Button>
+              <SignedOut>
+                <SignInButton>
+                  <Button
+                    onClick={handleSignInClick}
+                    disabled={isSignInLoading}
+                    size="lg"
+                    variant="outline"
+                    className="border-primary text-primary hover:bg-primary hover:text-white"
+                  >
+                    {isSignInLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Redirecting...
+                      </>
+                    ) : (
+                      'Start Teaching'
+                    )}
+                  </Button>
+                </SignInButton>
+              </SignedOut>
+              <SignedIn>
+                <Button 
+                  onClick={handleStartTeaching}
+                  disabled={isTeachingLoading}
+                  size="lg" 
+                  variant="outline" 
+                  className="border-primary text-primary hover:bg-primary hover:text-white"
+                >
+                  {isTeachingLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Loading...
+                    </>
+                  ) : (
+                    'Start Teaching'
+                  )}
+                </Button>
+              </SignedIn>
             </div>
           </motion.div>
           <motion.div

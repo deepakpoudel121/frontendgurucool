@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Menu, X } from "lucide-react"
+import { Menu, X, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -20,6 +20,9 @@ import {
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isSignInLoading, setIsSignInLoading] = useState(false)
+  const [isSignUpLoading, setIsSignUpLoading] = useState(false)
+  const [isDashboardLoading, setIsDashboardLoading] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -49,6 +52,28 @@ export function Navbar() {
         behavior: "smooth",
       })
     }
+  }
+
+  const handleSignInClick = () => {
+    setIsSignInLoading(true)
+    // Reset loading state after a delay in case the redirect fails
+    setTimeout(() => setIsSignInLoading(false), 300)
+  }
+
+  const handleSignUpClick = () => {
+    setIsSignUpLoading(true)
+    // Reset loading state after a delay in case the redirect fails
+    setTimeout(() => setIsSignUpLoading(false), 300)
+  }
+
+  const handleDashboardClick = () => {
+    setIsDashboardLoading(true)
+    // Simulate navigation to dashboard
+    setTimeout(() => {
+      setIsDashboardLoading(false)
+      // Add your navigation logic here
+      // router.push('/dashboard') or similar
+    }, 1500)
   }
 
   return (
@@ -108,26 +133,65 @@ export function Navbar() {
 
           {/* Auth Buttons */}
           <SignedOut>
-            
-          <div className="hidden md:flex items-center space-x-3">
-          <SignInButton>
-            <Button variant="outline" size="sm" className="border-slate-300 text-slate-700 dark:text-slate-300">
-              Login
-            </Button>
-            </SignInButton>
-            <SignUpButton>
-            <Button size="sm" className="bg-primary hover:bg-primary-dark text-white">
-              Sign Up
-            </Button>
-            </SignUpButton>
-            <ThemeToggle />
-          </div>
+            <div className="hidden md:flex items-center space-x-3">
+              <SignInButton>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="border-slate-300 text-slate-700 dark:text-slate-300"
+                  onClick={handleSignInClick}
+                  disabled={isSignInLoading}
+                >
+                  {isSignInLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Loading...
+                    </>
+                  ) : (
+                    'Login'
+                  )}
+                </Button>
+              </SignInButton>
+              <SignUpButton>
+                <Button 
+                  size="sm" 
+                  className="bg-primary hover:bg-primary-dark text-white"
+                  onClick={handleSignUpClick}
+                  disabled={isSignUpLoading}
+                >
+                  {isSignUpLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Loading...
+                    </>
+                  ) : (
+                    'Sign Up'
+                  )}
+                </Button>
+              </SignUpButton>
+              <ThemeToggle />
+            </div>
           </SignedOut>
           <SignedIn>
-          <div className="hidden md:flex items-center space-x-3">
-            <UserButton/>
-            <ThemeToggle />
-          </div>
+            <div className="hidden md:flex items-center space-x-3">
+              <UserButton/>
+              <Button 
+                size="sm" 
+                className="bg-primary hover:bg-primary-dark text-white shadow-sm"
+                onClick={handleDashboardClick}
+                disabled={isDashboardLoading}
+              >
+                {isDashboardLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  'Dashboard'
+                )}
+              </Button>
+              <ThemeToggle />
+            </div>
           </SignedIn>
 
           {/* Mobile Menu Button */}
@@ -189,17 +253,58 @@ export function Navbar() {
             </a>
             <div className="pt-4 space-y-2">
               <SignedOut>
-              <SignInButton>
-              <Button variant="outline" className="w-full justify-center border-slate-300 text-slate-700 dark:text-slate-300">
-                Login
-              </Button>
-              </SignInButton>
-              <SignUpButton>
-              <Button className="w-full justify-center bg-primary hover:bg-primary-dark text-white">Sign Up</Button>
-              </SignUpButton>
+                <SignInButton>
+                  <Button 
+                    variant="outline" 
+                    className="w-full justify-center border-slate-300 text-slate-700 dark:text-slate-300"
+                    onClick={handleSignInClick}
+                    disabled={isSignInLoading}
+                  >
+                    {isSignInLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Loading...
+                      </>
+                    ) : (
+                      'Login'
+                    )}
+                  </Button>
+                </SignInButton>
+                <SignUpButton>
+                  <Button 
+                    className="w-full justify-center bg-primary hover:bg-primary-dark text-white"
+                    onClick={handleSignUpClick}
+                    disabled={isSignUpLoading}
+                  >
+                    {isSignUpLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Loading...
+                      </>
+                    ) : (
+                      'Sign Up'
+                    )}
+                  </Button>
+                </SignUpButton>
               </SignedOut>
               <SignedIn>
-              <UserButton/>
+                <div className="flex justify-center mb-3">
+                  <UserButton/>
+                </div>
+                <Button 
+                  className="w-full justify-center bg-primary hover:bg-primary-dark text-white"
+                  onClick={handleDashboardClick}
+                  disabled={isDashboardLoading}
+                >
+                  {isDashboardLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Loading...
+                    </>
+                  ) : (
+                    'Dashboard'
+                  )}
+                </Button>
               </SignedIn>
             </div>
           </div>
