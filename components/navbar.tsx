@@ -195,11 +195,14 @@ export function Navbar() {
           </SignedIn>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
+          <div className="md:hidden flex items-center space-x-2">
             <ThemeToggle />
+            <SignedIn>
+              <UserButton/>
+            </SignedIn>
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="ml-2 p-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="p-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -288,9 +291,6 @@ export function Navbar() {
                 </SignUpButton>
               </SignedOut>
               <SignedIn>
-                <div className="flex justify-center mb-3">
-                  <UserButton/>
-                </div>
                 <Button 
                   className="w-full justify-center bg-primary hover:bg-primary-dark text-white"
                   onClick={handleDashboardClick}
