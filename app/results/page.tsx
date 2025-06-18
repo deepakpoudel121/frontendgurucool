@@ -534,11 +534,12 @@ function ResultsPageContent() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
+      <div className="flex justify-center pt-4"><Link href="/"><Logo/></Link></div>
+
       <div className="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 relative">
         <div className="container mx-auto px-4">
           <div className="flex flex-col sm:flex-row items-center justify-between py-4 gap-4">
             {/* Logo - Hidden on mobile and tablet, visible on lg and up */}
-            <Link href="/" className="absolute left-0 top-50 lg:block hidden"><Logo/></Link>
             {/* Search Bar - Full width on mobile and tablet, adjusted on desktop */}
             <div className="w-full lg:w-[calc(100%-7rem)]">
               <SearchBar 
