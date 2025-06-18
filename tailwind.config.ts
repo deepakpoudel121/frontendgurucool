@@ -15,6 +15,8 @@ const config = {
       center: true,
       padding: "2rem",
       screens: {
+        'xs': '475px',
+      'sm': '640px',
         "2xl": "1400px",
       },
     },

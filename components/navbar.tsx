@@ -85,7 +85,7 @@ export function Navbar() {
         isScrolled ? "bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg" : "bg-transparent"
       }`}
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 md:pl-0">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <Link href="/" className="flex items-center">
@@ -125,7 +125,7 @@ export function Navbar() {
             <a
               href="#support"
               onClick={(e) => scrollToSection(e, "support")}
-              className="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary transition-colors"
+              className="text-sm font-medium md:pr-4 text-slate-700 dark:text-slate-300 hover:text-primary transition-colors"
             >
               Support
             </a>

@@ -8,7 +8,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Company Info */}
           <div>
-            <h3 className="text-xl font-bold text-white mb-4">GuruCool</h3>
+            <Link href="/"><h3 className="text-xl font-bold text-white mb-4">GuruCool</h3></Link>
             <p className="mb-4 text-slate-400">
               Connecting students with qualified tutors for personalized learning experiences.
             </p>
@@ -121,10 +121,11 @@ export function Footer() {
                 </Link>
               </li>
             </ul>
-          </div>
-          <p className=" mt-4 md:mt-0 transition-colors text-slate-400 text-sm">Developed by Deepak Poudel</p>
-        </div>
+          
       </div>
+      </div>
+          <p className=" mt-4 text-center transition-colors text-slate-400 text-sm">Developed by Deepak Poudel</p>
+        </div>
     </footer>
   )
 }
