@@ -158,9 +158,7 @@ const TeacherCard = ({ teacher }: { teacher: Teacher }) => {
         </div>
         
         <div className="flex gap-2">
-          <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg transition-colors">
-            <MessageSquare className="w-5 h-5" />
-          </button>
+  
           
           <button
             onClick={handleBookClass}
@@ -168,7 +166,7 @@ const TeacherCard = ({ teacher }: { teacher: Teacher }) => {
             className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 transform ${
               isBooking
                 ? 'bg-gray-400 text-white cursor-not-allowed'
-                : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 hover:scale-105 active:scale-95'
+                : 'bg-primary dark:bg-white text-white dark:text-gray-900 hover:bg-primary-dark dark:hover:bg-gray-100 hover:scale-105 active:scale-95'
             } flex items-center gap-2`}
           >
             {isBooking ? (
