@@ -7,8 +7,9 @@ import { ThemeToggle } from "@/components/theme-toggle"
 import Link from "next/link"
 import { Logo } from "@/components/logo"
 import { Footer } from "@/components/footer"
-import { Fragment } from "react"
-import { Loader2, MapPin, Clock, Users, Filter, X, ChevronDown, Calendar, MessageSquare, ChevronLeft, ChevronRight, Star, CheckCircle, Globe, User } from "lucide-react"
+import { Loader2, MapPin, Clock, Users, Filter, X, ChevronDown, Calendar, ChevronLeft, ChevronRight, Star, CheckCircle, Globe, User } from "lucide-react"
+import { useUser } from "@clerk/nextjs"
+import { SignedIn, SignedOut } from "@clerk/nextjs"
 
 interface Teacher {
   _id: string;
@@ -396,6 +397,7 @@ const FilterPanel = ({
 
 function ResultsPageContent() {
   const router = useRouter()
+  const { isSignedIn, isLoaded } = useUser()
   const [searchResults, setSearchResults] = useState<Teacher[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -411,6 +413,31 @@ function ResultsPageContent() {
   })
 
   const ITEMS_PER_PAGE = 9
+
+  useEffect(() => {
+    if (!isLoaded) return
+
+    if (!isSignedIn) {
+      // Get the current URL including search parameters
+      const currentUrl = window.location.pathname + window.location.search
+      // Redirect to sign-in with the current URL as the redirect parameter
+      router.push(`/sign-in?redirect_url=${encodeURIComponent(currentUrl)}`)
+    }
+  }, [isSignedIn, isLoaded, router])
+
+  // Don't render anything while checking auth
+  if (!isLoaded) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-gray-600" />
+      </div>
+    )
+  }
+
+  // Don't render anything if not signed in (redirect will happen)
+  if (!isSignedIn) {
+    return null
+  }
 
   const handleSearchResults = (teachers: Teacher[]) => {
     try {
