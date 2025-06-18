@@ -193,12 +193,14 @@ const FilterPanel = ({
   filters, 
   onFiltersChange, 
   isOpen, 
-  onToggle 
+  onToggle,
+  availableLocations 
 }: { 
   filters: FilterState;
   onFiltersChange: (filters: FilterState) => void;
   isOpen: boolean;
   onToggle: () => void;
+  availableLocations: string[];
 }) => {
   // Nepal-focused subjects
   const subjects = ["Math", "Science", "English", "Computer Science"]
@@ -238,6 +240,23 @@ const FilterPanel = ({
         </div>
 
         <div className="space-y-6">
+          {/* Location Filter */}
+          <div>
+            <h4 className="font-medium text-gray-900 dark:text-white mb-3">Location</h4>
+            <select
+              value={filters.location}
+              onChange={(e) => onFiltersChange({ ...filters, location: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-500 focus:border-transparent"
+            >
+              <option value="">All Locations</option>
+              {availableLocations.map((location) => (
+                <option key={location} value={location}>
+                  {location}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Subjects */}
           <div>
             <h4 className="font-medium text-gray-900 dark:text-white mb-3">Subjects</h4>
@@ -399,6 +418,12 @@ function ResultsPageContent() {
     try {
       setIsLoading(true)
       setSearchResults(teachers)
+      // Update filters.location with the location from URL search params
+      const searchParams = new URLSearchParams(window.location.search)
+      const locationParam = searchParams.get('location')
+      if (locationParam && locationParam !== filters.location) {
+        setFilters(prev => ({ ...prev, location: locationParam }))
+      }
       setError(null)
       setCurrentPage(1) // Reset to first page on new search
     } catch (err) {
@@ -409,8 +434,16 @@ function ResultsPageContent() {
     }
   }
 
+  // Get unique locations from search results for the filter dropdown
+  const availableLocations = [...new Set(searchResults.map(teacher => teacher.location))].sort()
+
   // Filter teachers based on current filters
   const filteredTeachers = searchResults.filter(teacher => {
+    // Location filter - use case-insensitive partial matching to be consistent with backend
+    if (filters.location && !teacher.location.toLowerCase().includes(filters.location.toLowerCase())) {
+      return false
+    }
+    
     if (filters.subjects.length > 0 && !filters.subjects.some(subject => teacher.subjects.includes(subject))) {
       return false
     }
@@ -531,6 +564,7 @@ function ResultsPageContent() {
               onFiltersChange={handleFiltersChange}
               isOpen={filtersOpen}
               onToggle={() => setFiltersOpen(!filtersOpen)}
+              availableLocations={availableLocations}
             />
           </div>
 

@@ -71,10 +71,9 @@ export function SearchBar({ onSearchResults, isOnResultsPage = false }: SearchBa
   const searchResults = useQuery(
     (api as any).teachers.searchTeachers,
     (isSearching && isOnResultsPage) ? {
-      ...searchFormParams,
-      classMode,
       subject: searchFormParams.subject || undefined,
       location: searchFormParams.location || undefined,
+      classMode: classMode || undefined,
       gradeLevel: searchFormParams.gradeLevel || undefined,
       language: searchFormParams.language || undefined,
       availability: searchFormParams.availability || undefined
@@ -161,7 +160,7 @@ export function SearchBar({ onSearchResults, isOnResultsPage = false }: SearchBa
               </div>
               <input
                 type="text"
-                placeholder="City or 'Online'"
+                placeholder="Enter location..."
                 value={searchFormParams.location}
                 onChange={(e) => handleInputChange("location", e.target.value)}
                 onKeyDown={(e) => {

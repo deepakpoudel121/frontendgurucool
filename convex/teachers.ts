@@ -23,14 +23,14 @@ export const searchTeachers = query({
       );
     }
 
-    // Filter by location or online/in-person preference
+    // Filter by location
     if (args.location && args.location.trim() !== "") {
-      if (args.location.toLowerCase() === "online") {
+      const location = args.location.toLowerCase();
+      if (location === "online") {
         return teachers.filter(teacher => teacher.isOnline);
       } else {
         return teachers.filter(teacher =>
-          teacher.location.toLowerCase().includes(args.location!.toLowerCase()) ||
-          teacher.isOnline
+          teacher.location.toLowerCase().includes(location)
         );
       }
     }
@@ -45,21 +45,27 @@ export const searchTeachers = query({
     // Filter by grade level
     if (args.gradeLevel && args.gradeLevel !== "") {
       return teachers.filter(teacher =>
-        teacher.gradeLevel.includes(args.gradeLevel!)
+        teacher.gradeLevel.some(grade =>
+          grade.toLowerCase().includes(args.gradeLevel!.toLowerCase())
+        )
       );
     }
 
     // Filter by language
     if (args.language && args.language !== "") {
       return teachers.filter(teacher =>
-        teacher.languages.includes(args.language!)
+        teacher.languages.some(lang =>
+          lang.toLowerCase().includes(args.language!.toLowerCase())
+        )
       );
     }
 
     // Filter by availability
     if (args.availability && args.availability !== "") {
       return teachers.filter(teacher =>
-        teacher.availability.includes(args.availability!)
+        teacher.availability.some(avail =>
+          avail.toLowerCase().includes(args.availability!.toLowerCase())
+        )
       );
     }
 
