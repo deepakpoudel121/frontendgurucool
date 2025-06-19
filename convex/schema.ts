@@ -20,6 +20,13 @@ export default defineSchema({
     experience: v.number(),
     profileImage: v.optional(v.string()),
     verified: v.boolean(),
+    testimonials: v.optional(v.array(v.object({
+      studentName: v.string(),
+      rating: v.number(),
+      comment: v.string(),
+      date: v.string(),
+      subject: v.string(),
+    }))),
   }).index("by_subjects", ["subjects"])
     .index("by_location", ["location"])
     .index("by_online", ["isOnline"])

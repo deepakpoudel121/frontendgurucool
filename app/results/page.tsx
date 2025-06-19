@@ -63,12 +63,16 @@ const StarRating = ({ rating, totalReviews }: { rating: number; totalReviews: nu
 }
 
 const TeacherCard = ({ teacher }: { teacher: Teacher }) => {
+  const router = useRouter()
   const [isBooking, setIsBooking] = useState(false)
 
   const handleBookClass = async () => {
-    setIsBooking(true)
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    setIsBooking(false)
+    // Navigate to teacher detail page instead of direct booking
+    router.push(`/teacher/${teacher._id}`)
+  }
+
+  const handleViewProfile = () => {
+    router.push(`/teacher/${teacher._id}`)
   }
 
   return (
@@ -96,7 +100,10 @@ const TeacherCard = ({ teacher }: { teacher: Teacher }) => {
           </div>
           
           <div className="flex-1 min-w-0">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
+            <h3 
+              className="text-lg font-semibold text-gray-900 dark:text-white truncate cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              onClick={handleViewProfile}
+            >
               {teacher.name}
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
@@ -159,28 +166,19 @@ const TeacherCard = ({ teacher }: { teacher: Teacher }) => {
         </div>
         
         <div className="flex gap-2">
-  
+          <button
+            onClick={handleViewProfile}
+            className="px-3 py-2 text-sm rounded-lg font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          >
+            View Profile
+          </button>
           
           <button
             onClick={handleBookClass}
-            disabled={isBooking}
-            className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 transform ${
-              isBooking
-                ? 'bg-gray-400 text-white cursor-not-allowed'
-                : 'bg-primary dark:bg-white text-white dark:text-gray-900 hover:bg-primary-dark dark:hover:bg-gray-100 hover:scale-105 active:scale-95'
-            } flex items-center gap-2`}
+            className="px-4 py-2 rounded-lg font-medium transition-all duration-300 transform bg-primary dark:bg-white text-white dark:text-gray-900 hover:bg-primary-dark dark:hover:bg-gray-100 hover:scale-105 active:scale-95 flex items-center gap-2"
           >
-            {isBooking ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Booking...
-              </>
-            ) : (
-              <>
-                <Calendar className="w-4 h-4" />
-                Book Class
-              </>
-            )}
+            <Calendar className="w-4 h-4" />
+            Book Class
           </button>
         </div>
       </div>

@@ -2,6 +2,41 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 
+
+export const getTeacherById = query({
+  args: { teacherId: v.id("teachers") },
+  handler: async (ctx, args) => {
+    console.log("Looking for teacher with ID:", args.teacherId);
+    const teacher = await ctx.db.get(args.teacherId);
+    console.log("Found teacher:", teacher ? teacher.name : "Not found");
+    return teacher;
+  },
+});
+
+// Also add this mutation to handle booking requests
+export const createBookingRequest = mutation({
+  args: {
+    teacherId: v.id("teachers"),
+    studentName: v.string(),
+    studentEmail: v.string(),
+    subject: v.string(),
+    gradeLevel: v.string(),
+    preferredMode: v.string(), // 'online' or 'in-person'
+    paymentMethod: v.string(), // 'esewa' or 'cash'
+    message: v.optional(v.string()),
+    preferredTime: v.string(),
+  },
+  handler: async (ctx, args) => {
+    // You can add this table to your schema later
+    // For now, we'll just return success
+    return { 
+      success: true, 
+      message: "Booking request submitted successfully!",
+      bookingId: `booking_${Date.now()}`
+    };
+  },
+});
+
 export const searchTeachers = query({
   args: {
     subject: v.optional(v.string()),
@@ -80,6 +115,17 @@ export const getAllTeachers = query({
   },
 });
 
+export const getTeacherIds = query({
+  args: {},
+  handler: async (ctx) => {
+    const teachers = await ctx.db.query("teachers").collect();
+    return teachers.map(teacher => ({
+      id: teacher._id,
+      name: teacher.name
+    }));
+  },
+});
+
 // Function to seed dummy data (run once)
 export const seedTeachers = mutation({
   args: {},
@@ -101,6 +147,22 @@ export const seedTeachers = mutation({
     bio: "Experienced science and math teacher from Kathmandu with 6 years of teaching experience.",
     experience: 6,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Priya Sharma",
+        rating: 5,
+        comment: "Excellent teacher! Very patient and explains concepts clearly. My math grades improved significantly.",
+        subject: "Mathematics",
+        date: "2024-01-15"
+      },
+      {
+        studentName: "Raj Patel",
+        rating: 4,
+        comment: "Great teaching style and always available for doubts. Highly recommend for science subjects.",
+        subject: "Science",
+        date: "2024-01-10"
+      }
+    ]
   },
   {
     name: "Ramesh Thapa",
@@ -118,6 +180,22 @@ export const seedTeachers = mutation({
     bio: "Teaches Nepali and social studies with a focus on interactive storytelling and cultural awareness.",
     experience: 8,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Anita Singh",
+        rating: 5,
+        comment: "Amazing teacher with deep subject knowledge. Makes learning fun and interactive.",
+        subject: "Social Studies",
+        date: "2024-01-08"
+      },
+      {
+        studentName: "Suresh Kumar",
+        rating: 4,
+        comment: "Very knowledgeable and explains complex topics in simple terms. Great for exam preparation.",
+        subject: "Nepali",
+        date: "2024-01-05"
+      }
+    ]
   },
   {
     name: "Anita Bhandari",
@@ -135,6 +213,22 @@ export const seedTeachers = mutation({
     bio: "English teacher with a passion for building strong grammar and communication skills.",
     experience: 5,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Meera Joshi",
+        rating: 5,
+        comment: "Best teacher I've ever had! Makes difficult subjects easy to understand.",
+        subject: "English",
+        date: "2024-01-03"
+      },
+      {
+        studentName: "Amit Thapa",
+        rating: 4,
+        comment: "Professional and punctual. Always prepared with study materials and examples.",
+        subject: "Grammar",
+        date: "2024-01-01"
+      }
+    ]
   },
   {
     name: "Binod Yadav",
@@ -152,6 +246,22 @@ export const seedTeachers = mutation({
     bio: "Chartered accountant and math teacher with 10+ years of tutoring experience in Janakpur.",
     experience: 10,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Kavita Rai",
+        rating: 5,
+        comment: "Wonderful teaching methodology. My confidence has improved a lot.",
+        subject: "Mathematics",
+        date: "2023-12-28"
+      },
+      {
+        studentName: "Rahul Bhandari",
+        rating: 4,
+        comment: "Clear communication and excellent problem-solving approach. Highly recommended!",
+        subject: "Accountancy",
+        date: "2023-12-25"
+      }
+    ]
   },
   {
     name: "Sujata Rai",
@@ -169,6 +279,22 @@ export const seedTeachers = mutation({
     bio: "Biology teacher with a background in medical studies, excellent at visual teaching methods.",
     experience: 4,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Pooja Gurung",
+        rating: 5,
+        comment: "Very supportive and encouraging. Helped me overcome my fear of the subject.",
+        subject: "Biology",
+        date: "2023-12-20"
+      },
+      {
+        studentName: "Arjun Tamang",
+        rating: 4,
+        comment: "Great experience learning from this teacher. Very methodical approach.",
+        subject: "Science",
+        date: "2023-12-18"
+      }
+    ]
   },
   {
     name: "Prakash Shrestha",
@@ -186,6 +312,22 @@ export const seedTeachers = mutation({
     bio: "Full-stack developer offering tutoring in Python, HTML/CSS, and web development.",
     experience: 7,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Deepak Poudel",
+        rating: 5,
+        comment: "Excellent coding instructor! Makes complex programming concepts easy to understand.",
+        subject: "Programming",
+        date: "2024-01-12"
+      },
+      {
+        studentName: "Sunita Chaudhary",
+        rating: 5,
+        comment: "Best programming teacher ever! Practical approach with real-world examples.",
+        subject: "Computer Science",
+        date: "2024-01-08"
+      }
+    ]
   },
   {
     name: "Maya Gurung",
@@ -203,6 +345,22 @@ export const seedTeachers = mutation({
     bio: "Engaging history teacher with emphasis on Nepalese and South Asian history.",
     experience: 3,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Kabita Joshi",
+        rating: 4,
+        comment: "Makes history come alive with interesting stories and facts.",
+        subject: "History",
+        date: "2023-12-15"
+      },
+      {
+        studentName: "Manoj Lama",
+        rating: 4,
+        comment: "Great teacher for civics. Explains government concepts clearly.",
+        subject: "Civics",
+        date: "2023-12-10"
+      }
+    ]
   },
   {
     name: "Rajan Karki",
@@ -220,6 +378,22 @@ export const seedTeachers = mutation({
     bio: "Physics tutor focused on concept clarity and exam preparation strategies.",
     experience: 9,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Rekha KC",
+        rating: 5,
+        comment: "Amazing physics teacher! Makes difficult concepts easy to understand.",
+        subject: "Physics",
+        date: "2024-01-14"
+      },
+      {
+        studentName: "Deepak Poudel",
+        rating: 4,
+        comment: "Great problem-solving approach. Helped me excel in physics.",
+        subject: "Mathematics",
+        date: "2024-01-10"
+      }
+    ]
   },
   {
     name: "Laxmi Tamang",
@@ -237,6 +411,22 @@ export const seedTeachers = mutation({
     bio: "Dedicated teacher with emphasis on language development and character education.",
     experience: 6,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Niraj Acharya",
+        rating: 4,
+        comment: "Excellent Nepali teacher. Makes language learning fun and engaging.",
+        subject: "Nepali",
+        date: "2023-12-22"
+      },
+      {
+        studentName: "Kabita Joshi",
+        rating: 5,
+        comment: "Wonderful moral education teacher. Helps build good character.",
+        subject: "Moral Education",
+        date: "2023-12-18"
+      }
+    ]
   },
   {
     name: "Niraj Acharya",
@@ -254,6 +444,22 @@ export const seedTeachers = mutation({
     bio: "MBA graduate teaching microeconomics and business case studies.",
     experience: 5,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Manoj Lama",
+        rating: 5,
+        comment: "Outstanding economics teacher! Real-world examples make concepts clear.",
+        subject: "Economics",
+        date: "2024-01-16"
+      },
+      {
+        studentName: "Rekha KC",
+        rating: 4,
+        comment: "Great business studies instructor. Practical knowledge and experience.",
+        subject: "Business Studies",
+        date: "2024-01-12"
+      }
+    ]
   },
   {
     name: "Kabita Joshi",
@@ -271,6 +477,22 @@ export const seedTeachers = mutation({
     bio: "Chemistry teacher with a lab-based teaching approach. Great for SEE and +2 level.",
     experience: 8,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Laxmi Tamang",
+        rating: 5,
+        comment: "Best chemistry teacher! Lab experiments make learning exciting.",
+        subject: "Chemistry",
+        date: "2024-01-13"
+      },
+      {
+        studentName: "Niraj Acharya",
+        rating: 4,
+        comment: "Excellent teaching methods. Chemistry is now my favorite subject.",
+        subject: "Science",
+        date: "2024-01-09"
+      }
+    ]
   },
   {
     name: "Manoj Lama",
@@ -288,6 +510,22 @@ export const seedTeachers = mutation({
     bio: "Teaches computer basics to advanced tools like MS Office, Python, and internet safety.",
     experience: 6,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Rajan Karki",
+        rating: 5,
+        comment: "Fantastic computer teacher! Makes technology accessible to everyone.",
+        subject: "Computer",
+        date: "2024-01-11"
+      },
+      {
+        studentName: "Maya Gurung",
+        rating: 4,
+        comment: "Great ICT instructor. Practical skills for the digital age.",
+        subject: "ICT",
+        date: "2024-01-07"
+      }
+    ]
   },
   {
     name: "Rekha KC",
@@ -305,6 +543,22 @@ export const seedTeachers = mutation({
     bio: "Certified counselor and life skills coach for children and teens.",
     experience: 4,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Laxmi Tamang",
+        rating: 4,
+        comment: "Wonderful life skills teacher. Helps build confidence and character.",
+        subject: "Life Skills",
+        date: "2023-12-28"
+      },
+      {
+        studentName: "Kabita Joshi",
+        rating: 4,
+        comment: "Great health education instructor. Important knowledge for students.",
+        subject: "Health Education",
+        date: "2023-12-24"
+      }
+    ]
   },
   {
     name: "Deepak Poudel",
@@ -322,6 +576,29 @@ export const seedTeachers = mutation({
     bio: "Software engineer with 5+ years of real-world coding and teaching experience.",
     experience: 5,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Prakash Shrestha",
+        rating: 5,
+        comment: "Outstanding programming instructor! Real-world projects and practical coding.",
+        subject: "C++",
+        date: "2024-01-17"
+      },
+      {
+        studentName: "Manoj Lama",
+        rating: 5,
+        comment: "Best DSA teacher! Complex algorithms made simple and understandable.",
+        subject: "DSA",
+        date: "2024-01-14"
+      },
+      {
+        studentName: "Rajan Karki",
+        rating: 5,
+        comment: "Excellent web development mentor. Modern technologies and best practices.",
+        subject: "Web Development",
+        date: "2024-01-10"
+      }
+    ]
   },
   {
     name: "Sunita Chaudhary",
@@ -339,14 +616,138 @@ export const seedTeachers = mutation({
     bio: "Focuses on strengthening regional language literacy with fun activities.",
     experience: 5,
     verified: true,
+    testimonials: [
+      {
+        studentName: "Binod Yadav",
+        rating: 4,
+        comment: "Great Maithili teacher! Preserves our cultural language heritage.",
+        subject: "Maithili",
+        date: "2023-12-30"
+      },
+      {
+        studentName: "Sita Sharma",
+        rating: 4,
+        comment: "Excellent grammar teacher. Strong foundation in language skills.",
+        subject: "Grammar",
+        date: "2023-12-26"
+      }
+    ]
   }
 ];
-
 
     for (const teacher of dummyTeachers) {
       await ctx.db.insert("teachers", teacher);
     }
 
     return { success: true, count: dummyTeachers.length };
+  },
+});
+
+// Function to add testimonials to existing teachers
+export const addTestimonialsToExistingTeachers = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const teachers = await ctx.db.query("teachers").collect();
+    
+    if (teachers.length === 0) {
+      return { success: false, message: "No teachers found." };
+    }
+
+    const testimonialsData = [
+      {
+        studentName: "Priya Sharma",
+        rating: 5,
+        comment: "Excellent teacher! Very patient and explains concepts clearly. My math grades improved significantly.",
+        subject: "Mathematics",
+        date: "2024-01-15"
+      },
+      {
+        studentName: "Raj Patel",
+        rating: 4,
+        comment: "Great teaching style and always available for doubts. Highly recommend for science subjects.",
+        subject: "Science",
+        date: "2024-01-10"
+      },
+      {
+        studentName: "Anita Singh",
+        rating: 5,
+        comment: "Amazing teacher with deep subject knowledge. Makes learning fun and interactive.",
+        subject: "English",
+        date: "2024-01-08"
+      },
+      {
+        studentName: "Suresh Kumar",
+        rating: 4,
+        comment: "Very knowledgeable and explains complex topics in simple terms. Great for exam preparation.",
+        subject: "Physics",
+        date: "2024-01-05"
+      },
+      {
+        studentName: "Meera Joshi",
+        rating: 5,
+        comment: "Best teacher I've ever had! Makes difficult subjects easy to understand.",
+        subject: "Chemistry",
+        date: "2024-01-03"
+      },
+      {
+        studentName: "Amit Thapa",
+        rating: 4,
+        comment: "Professional and punctual. Always prepared with study materials and examples.",
+        subject: "Computer Science",
+        date: "2024-01-01"
+      },
+      {
+        studentName: "Kavita Rai",
+        rating: 5,
+        comment: "Wonderful teaching methodology. My confidence has improved a lot.",
+        subject: "Mathematics",
+        date: "2023-12-28"
+      },
+      {
+        studentName: "Rahul Bhandari",
+        rating: 4,
+        comment: "Clear communication and excellent problem-solving approach. Highly recommended!",
+        subject: "Science",
+        date: "2023-12-25"
+      },
+      {
+        studentName: "Pooja Gurung",
+        rating: 5,
+        comment: "Very supportive and encouraging. Helped me overcome my fear of the subject.",
+        subject: "English",
+        date: "2023-12-20"
+      },
+      {
+        studentName: "Arjun Tamang",
+        rating: 4,
+        comment: "Great experience learning from this teacher. Very methodical approach.",
+        subject: "History",
+        date: "2023-12-18"
+      }
+    ];
+
+    let updatedCount = 0;
+    
+    // Update each teacher with testimonials
+    for (let i = 0; i < teachers.length; i++) {
+      const teacher = teachers[i];
+      const testimonialIndex = i % testimonialsData.length;
+      const testimonial = testimonialsData[testimonialIndex];
+      
+      // Create 2-3 testimonials for each teacher
+      const teacherTestimonials = [
+        testimonial,
+        testimonialsData[(i + 1) % testimonialsData.length],
+        testimonialsData[(i + 2) % testimonialsData.length]
+      ];
+      
+      await ctx.db.patch(teacher._id, {
+        testimonials: teacherTestimonials
+      });
+      
+      updatedCount++;
+    }
+
+    return { success: true, count: updatedCount };
   },
 });
