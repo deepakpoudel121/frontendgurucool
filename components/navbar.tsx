@@ -1,80 +1,110 @@
-"use client"
+"use client";
 
-import type React from "react"
-
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import { Menu, X, Loader2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { motion } from "framer-motion"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { Logo } from "@/components/logo"
+import type React from "react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { Menu, X, Loader2, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Logo } from "@/components/logo";
 import {
-  SignInButton,
-  SignUpButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
-} from '@clerk/nextjs'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string;
+}
 
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isSignInLoading, setIsSignInLoading] = useState(false)
-  const [isSignUpLoading, setIsSignUpLoading] = useState(false)
-  const [isDashboardLoading, setIsDashboardLoading] = useState(false)
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 10) {
-        setIsScrolled(true)
+        setIsScrolled(true);
       } else {
-        setIsScrolled(false)
+        setIsScrolled(false);
       }
-    }
+    };
 
-    window.addEventListener("scroll", handleScroll)
+    window.addEventListener("scroll", handleScroll);
     return () => {
-      window.removeEventListener("scroll", handleScroll)
-    }
-  }, [])
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault()
-    const element = document.getElementById(id)
+  // Check authentication status on mount
+  useEffect(() => {
+    checkAuthStatus();
+  }, []);
+
+  const checkAuthStatus = async (): Promise<void> => {
+    try {
+      // TODO: Replace with your actual API endpoint
+      const response = await fetch("/api/auth/me");
+      if (response.ok) {
+        const userData: User = await response.json();
+        setUser(userData);
+        setIsAuthenticated(true);
+      } else {
+        setIsAuthenticated(false);
+        setUser(null);
+      }
+    } catch (error) {
+      console.error("Auth check failed:", error);
+      setIsAuthenticated(false);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const scrollToSection = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    id: string
+  ): void => {
+    e.preventDefault();
+    const element = document.getElementById(id);
     if (element) {
-      // Close mobile menu if open
-      if (isMenuOpen) setIsMenuOpen(false)
-
-      // Scroll to the element with smooth behavior
+      if (isMenuOpen) setIsMenuOpen(false);
       window.scrollTo({
-        top: element.offsetTop - 80, // Offset for the navbar height
+        top: element.offsetTop - 80,
         behavior: "smooth",
-      })
+      });
     }
-  }
+  };
 
-  const handleSignInClick = () => {
-    setIsSignInLoading(true)
-    // Reset loading state after a delay in case the redirect fails
-    setTimeout(() => setIsSignInLoading(false), 2000)
-  }
+  const handleLogout = async (): Promise<void> => {
+    try {
+      // TODO: Replace with your actual logout endpoint
+      await fetch("/api/auth/logout", { method: "POST" });
+      setIsAuthenticated(false);
+      setUser(null);
+      // Redirect to home or login page
+      window.location.href = "/";
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
-  const handleSignUpClick = () => {
-    setIsSignUpLoading(true)
-    // Reset loading state after a delay in case the redirect fails
-    setTimeout(() => setIsSignUpLoading(false), 2000)
-  }
-
-  const handleDashboardClick = () => {
-    setIsDashboardLoading(true)
-    // Simulate navigation to dashboard
-    setTimeout(() => {
-      setIsDashboardLoading(false)
-      // Add your navigation logic here
-      // router.push('/dashboard') or similar
-    }, 1500)
-  }
+  const UserAvatar: React.FC = () => (
+    <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white font-semibold">
+      {user?.name ? user.name.charAt(0).toUpperCase() : <User size={18} />}
+    </div>
+  );
 
   return (
     <motion.header
@@ -82,7 +112,9 @@ export function Navbar() {
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg" : "bg-transparent"
+        isScrolled
+          ? "bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg"
+          : "bg-transparent"
       }`}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 md:pl-0">
@@ -131,75 +163,123 @@ export function Navbar() {
             </a>
           </nav>
 
-          {/* Auth Buttons */}
-          <SignedOut>
-            <div className="hidden md:flex items-center space-x-3">
-              <SignInButton>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="border-slate-300 text-slate-700 dark:text-slate-300"
-                  onClick={handleSignInClick}
-                  disabled={isSignInLoading}
-                >
-                  {isSignInLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Loading...
-                    </>
-                  ) : (
-                    'Login'
-                  )}
-                </Button>
-              </SignInButton>
-              <SignUpButton>
-                <Button 
-                  size="sm" 
-                  className="bg-primary hover:bg-primary-dark text-white"
-                  onClick={handleSignUpClick}
-                  disabled={isSignUpLoading}
-                >
-                  {isSignUpLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Loading...
-                    </>
-                  ) : (
-                    'Sign Up'
-                  )}
-                </Button>
-              </SignUpButton>
-              <ThemeToggle />
-            </div>
-          </SignedOut>
-          <SignedIn>
-            <div className="hidden md:flex items-center space-x-3">
-              <UserButton/>
-              <Button 
-                size="sm" 
-                className="bg-primary hover:bg-primary-dark text-white shadow-sm"
-                onClick={handleDashboardClick}
-                disabled={isDashboardLoading}
-              >
-                {isDashboardLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Loading...
-                  </>
-                ) : (
-                  'Dashboard'
-                )}
-              </Button>
-              <ThemeToggle />
-            </div>
-          </SignedIn>
+          {/* Auth Section */}
+          <div className="hidden md:flex items-center space-x-3">
+            {isLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin text-slate-500" />
+            ) : isAuthenticated ? (
+              <>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="focus:outline-none focus:ring-2 focus:ring-primary rounded-full">
+                      <UserAvatar />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium">
+                          {user?.name || "User"}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {user?.email || ""}
+                        </p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard">Dashboard</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/profile">Profile</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/settings">Settings</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={handleLogout}
+                      className="text-red-600"
+                    >
+                      Log out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Link href="/dashboard">
+                  <Button
+                    size="sm"
+                    className="bg-primary hover:bg-primary-dark text-white shadow-sm"
+                  >
+                    Dashboard
+                  </Button>
+                </Link>
+                <ThemeToggle />
+              </>
+            ) : (
+              <>
+                <Link href="/login">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-slate-300 text-slate-700 dark:text-slate-300"
+                  >
+                    Login
+                  </Button>
+                </Link>
+                <Link href="/signup">
+                  <Button
+                    size="sm"
+                    className="bg-primary hover:bg-primary-dark text-white"
+                  >
+                    Sign Up
+                  </Button>
+                </Link>
+                <ThemeToggle />
+              </>
+            )}
+          </div>
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center space-x-2">
             <ThemeToggle />
-            <SignedIn>
-              <UserButton/>
-            </SignedIn>
+            {isAuthenticated && !isLoading && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="focus:outline-none">
+                    <UserAvatar />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium">
+                        {user?.name || "User"}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {user?.email || ""}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard">Dashboard</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile">Profile</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/settings">Settings</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={handleLogout}
+                    className="text-red-600"
+                  >
+                    Log out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="p-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -254,62 +334,37 @@ export function Navbar() {
             >
               Support
             </a>
-            <div className="pt-4 space-y-2">
-              <SignedOut>
-                <SignInButton>
-                  <Button 
-                    variant="outline" 
-                    className="w-full justify-center border-slate-300 text-slate-700 dark:text-slate-300"
-                    onClick={handleSignInClick}
-                    disabled={isSignInLoading}
-                  >
-                    {isSignInLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Loading...
-                      </>
-                    ) : (
-                      'Login'
-                    )}
-                  </Button>
-                </SignInButton>
-                <SignUpButton>
-                  <Button 
-                    className="w-full justify-center bg-primary hover:bg-primary-dark text-white"
-                    onClick={handleSignUpClick}
-                    disabled={isSignUpLoading}
-                  >
-                    {isSignUpLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Loading...
-                      </>
-                    ) : (
-                      'Sign Up'
-                    )}
-                  </Button>
-                </SignUpButton>
-              </SignedOut>
-              <SignedIn>
-                <Button 
-                  className="w-full justify-center bg-primary hover:bg-primary-dark text-white"
-                  onClick={handleDashboardClick}
-                  disabled={isDashboardLoading}
-                >
-                  {isDashboardLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Loading...
-                    </>
-                  ) : (
-                    'Dashboard'
-                  )}
-                </Button>
-              </SignedIn>
-            </div>
+
+            {!isLoading && (
+              <div className="pt-4 space-y-2">
+                {isAuthenticated ? (
+                  <Link href="/dashboard">
+                    <Button className="w-full justify-center bg-primary hover:bg-primary-dark text-white">
+                      Dashboard
+                    </Button>
+                  </Link>
+                ) : (
+                  <>
+                    <Link href="/login">
+                      <Button
+                        variant="outline"
+                        className="w-full justify-center border-slate-300 text-slate-700 dark:text-slate-300"
+                      >
+                        Login
+                      </Button>
+                    </Link>
+                    <Link href="/signup">
+                      <Button className="w-full justify-center bg-primary hover:bg-primary-dark text-white">
+                        Sign Up
+                      </Button>
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </motion.div>
       )}
     </motion.header>
-  )
+  );
 }
